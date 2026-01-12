@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Land Area Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a5f2a 0%, #2d8a3e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #2d8a3e;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1a5f2a 0%, #2d8a3e 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(45, 138, 62, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .result-header h3 {
+            color: #1a5f2a;
+        }
+
+        .result-header .sheet {
+            background: #1a5f2a;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .area-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .area-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .area-item.primary {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #1a5f2a 0%, #2d8a3e 100%);
+            color: white;
+        }
+
+        .area-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .area-item.primary .area-value {
+            font-size: 2rem;
+        }
+
+        .area-unit {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #c00;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #2d5a2d;
+        }
+
+        .info strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Land Area Calculator</h1>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="mouja">Select Mouja</label>
+                <select id="mouja">
+                    <option value="">-- Select Mouja --</option>
+                    <option value="Banorgati">Banorgati</option>
+                    <option value="Chotoboyra">Chotoboyra</option>
+                    <option value="Helatola">Helatola</option>
+                    <option value="Tutpara">Tutpara</option>
+                    <option value="labonchora">Labonchora</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="grid">Grid Number</label>
+                <input type="number" id="grid" placeholder="Enter grid number (e.g., 1, 2, 3...)" min="1">
+            </div>
+
+            <button id="calculate" onclick="calculateArea()">Calculate Area</button>
+
+            <div class="error" id="error"></div>
+
+            <div class="result" id="result">
+                <div class="result-header">
+                    <h3 id="result-title">Plot Details</h3>
+                    <span class="sheet" id="result-sheet">Sheet: 001</span>
+                </div>
+                <div class="area-grid">
+                    <div class="area-item primary">
+                        <div class="area-value" id="area-acres">0.0000</div>
+                        <div class="area-unit">Acres</div>
+                    </div>
+                    <div class="area-item">
+                        <div class="area-value" id="area-decimals">0.00</div>
+                        <div class="area-unit">Decimals</div>
+                    </div>
+                    <div class="area-item">
+                        <div class="area-value" id="area-sqm">0.00</div>
+                        <div class="area-unit">Sq. Meters</div>
+                    </div>
+                    <div class="area-item">
+                        <div class="area-value" id="area-sqft">0.00</div>
+                        <div class="area-unit">Sq. Feet</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info">
+                <strong>Note:</strong>
+                Area is calculated from the polygon geometry data using geodesic calculations for accuracy.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cache for loaded mouja data
+        const moujaDataCache = {};
+
+        // File mapping
+        const moujaFiles = {
+            'Banorgati': 'Banorgati.txt',
+            'Chotoboyra': 'Chotoboyra.txt',
+            'Helatola': 'Helatola.txt',
+            'Tutpara': 'Tutpara.txt',
+            'labonchora': 'labonchora.txt'
+        };
+
+        // Parse MULTIPOLYGON WKT string
+        function parseMultiPolygon(geomStr) {
+            const pattern = /\(\(\((.*?)\)\)\)/g;
+            const polygons = [];
+            let match;
+
+            while ((match = pattern.exec(geomStr)) !== null) {
+                const coords = [];
+                const pairs = match[1].split(',');
+
+                for (const pair of pairs) {
+                    const parts = pair.trim().split(/\s+/);
+                    if (parts.length >= 2) {
+                        coords.push({
+                            lon: parseFloat(parts[0]),
+                            lat: parseFloat(parts[1])
+                        });
+                    }
+                }
+
+                if (coords.length > 0) {
+                    polygons.push(coords);
+                }
+            }
+
+            return polygons;
+        }
+
+        // Calculate polygon area in square meters using Shoelace formula with geodesic correction
+        function calculatePolygonArea(coords) {
+            if (coords.length < 3) return 0;
+
+            const R = 6371000; // Earth's radius in meters
+
+            // Get centroid for local projection
+            const avgLat = coords.reduce((sum, c) => sum + c.lat, 0) / coords.length;
+            const avgLon = coords.reduce((sum, c) => sum + c.lon, 0) / coords.length;
+
+            const latRad = avgLat * Math.PI / 180;
+
+            // Convert to local meters
+            const coordsM = coords.map(c => ({
+                x: R * (c.lon - avgLon) * Math.PI / 180 * Math.cos(latRad),
+                y: R * (c.lat - avgLat) * Math.PI / 180
+            }));
+
+            // Shoelace formula
+            let area = 0;
+            const n = coordsM.length;
+
+            for (let i = 0; i < n; i++) {
+                const j = (i + 1) % n;
+                area += coordsM[i].x * coordsM[j].y;
+                area -= coordsM[j].x * coordsM[i].y;
+            }
+
+            return Math.abs(area) / 2;
+        }
+
+        // Calculate total area of multipolygon
+        function calculateMultiPolygonArea(geomStr) {
+            const polygons = parseMultiPolygon(geomStr);
+            return polygons.reduce((total, polygon) => total + calculatePolygonArea(polygon), 0);
+        }
+
+        // Unit conversions
+        function sqMetersToAcres(sqm) {
+            return sqm / 4046.8564224;
+        }
+
+        function sqMetersToDecimals(sqm) {
+            return sqm / 40.4686;
+        }
+
+        function sqMetersToSqFeet(sqm) {
+            return sqm * 10.7639;
+        }
+
+        // Load mouja data
+        async function loadMoujaData(moujaName) {
+            if (moujaDataCache[moujaName]) {
+                return moujaDataCache[moujaName];
+            }
+
+            const fileName = moujaFiles[moujaName];
+            if (!fileName) {
+                throw new Error(`Unknown mouja: ${moujaName}`);
+            }
+
+            try {
+                const response = await fetch(fileName);
+                if (!response.ok) {
+                    throw new Error(`Failed to load ${fileName}`);
+                }
+                const data = await response.json();
+                moujaDataCache[moujaName] = data;
+                return data;
+            } catch (err) {
+                throw new Error(`Could not load data for ${moujaName}. Make sure the data files are in the same folder.`);
+            }
+        }
+
+        // Find plot by grid number
+        function findPlot(data, gridNumber) {
+            const gridStr = String(gridNumber);
+            return data.plots.find(plot => String(plot.plot_no_en) === gridStr);
+        }
+
+        // Main calculate function
+        async function calculateArea() {
+            const moujaSelect = document.getElementById('mouja');
+            const gridInput = document.getElementById('grid');
+            const resultDiv = document.getElementById('result');
+            const errorDiv = document.getElementById('error');
+            const button = document.getElementById('calculate');
+
+            // Reset display
+            resultDiv.classList.remove('show');
+            errorDiv.classList.remove('show');
+
+            const mouja = moujaSelect.value;
+            const grid = gridInput.value;
+
+            // Validation
+            if (!mouja) {
+                showError('Please select a Mouja');
+                return;
+            }
+
+            if (!grid || isNaN(parseInt(grid))) {
+                showError('Please enter a valid grid number');
+                return;
+            }
+
+            const gridNumber = parseInt(grid);
+
+            // Disable button during loading
+            button.disabled = true;
+            button.textContent = 'Loading...';
+
+            try {
+                const data = await loadMoujaData(mouja);
+                const plot = findPlot(data, gridNumber);
+
+                if (!plot) {
+                    const availableGrids = data.plots.slice(0, 5).map(p => p.plot_no_en).join(', ');
+                    showError(`Grid ${gridNumber} not found in ${mouja}. Available grids include: ${availableGrids}...`);
+                    return;
+                }
+
+                if (!plot.geom) {
+                    showError('No geometry data found for this plot');
+                    return;
+                }
+
+                // Calculate area
+                const areaSqM = calculateMultiPolygonArea(plot.geom);
+                const areaAcres = sqMetersToAcres(areaSqM);
+                const areaDecimals = sqMetersToDecimals(areaSqM);
+                const areaSqFt = sqMetersToSqFeet(areaSqM);
+
+                // Display results
+                document.getElementById('result-title').textContent = `${mouja} - Grid ${gridNumber}`;
+                document.getElementById('result-sheet').textContent = `Sheet: ${plot.sht_no_en}`;
+                document.getElementById('area-acres').textContent = areaAcres.toFixed(4);
+                document.getElementById('area-decimals').textContent = areaDecimals.toFixed(2);
+                document.getElementById('area-sqm').textContent = areaSqM.toFixed(2);
+                document.getElementById('area-sqft').textContent = areaSqFt.toFixed(2);
+
+                resultDiv.classList.add('show');
+
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Calculate Area';
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+        }
+
+        // Allow Enter key to trigger calculation
+        document.getElementById('grid').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateArea();
+            }
+        });
+    </script>
+</body>
+</html>
